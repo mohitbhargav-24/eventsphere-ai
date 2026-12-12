@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventSphere AI — One Platform. Every Event. Zero Chaos.</title>
+  <meta name="description" content="One platform for participants and organisers. Browse events, grab your holographic digital ticket, and manage live analytics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient drifting aurora background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <!-- Confetti canvas for registration celebration -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f72585" />
+                <stop offset="50%" stop-color="#7209b7" />
+                <stop offset="100%" stop-color="#4cc9f0" />
+              </linearGradient>
+            </defs>
+            <circle cx="12" cy="12" r="10" stroke="url(#brandGrad)" stroke-width="2.2" />
+            <path d="M8 12.5L11 15.5L16.5 9" stroke="url(#brandGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-text">EventSphere <span class="brand-ai">AI</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="explore">Explore</button>
+        <button class="nav-btn" data-view="my-tickets">My tickets <span id="nav-ticket-count" class="badge-pill">0</span></button>
+        <button class="nav-btn" data-view="organiser">Organiser</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="cmd-palette-trigger" class="icon-btn cmd-trigger" title="Command palette (Ctrl+K)" aria-label="Open command palette">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="cmd-hint">Ctrl K</span>
+        </button>
+
+        <button id="theme-toggle" class="icon-btn" title="Toggle light or dark theme" aria-label="Toggle theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <div id="auth-controls" class="auth-controls">
+          <button id="demo-participant-btn" class="btn btn-ghost btn-sm">Demo participant</button>
+          <button id="demo-organiser-btn" class="btn btn-primary btn-sm">Demo organiser</button>
+        </div>
+
+        <div id="user-pill" class="user-pill hidden">
+          <span id="user-avatar" class="user-avatar">P</span>
+          <div class="user-meta">
+            <span id="user-name" class="user-name">Aarav Mehta</span>
+            <span id="user-role" class="user-role">Demo participant</span>
+          </div>
+          <button id="sign-out-btn" class="icon-btn-xs" title="Sign out" aria-label="Sign out">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="main-content">
+    <!-- VIEW 1: EXPLORE / LANDING -->
+    <section id="view-explore" class="view-section active">
+      <!-- Hero -->
+      <section class="hero container reveal-stagger">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="pulse-dot"></span>
+            <span>Live season · 8 curated events</span>
+          </div>
+          <h1 class="hero-title">
+            One Platform.<br />
+            Every Event.<br />
+            <span class="gradient-text">Zero Chaos.</span>
+          </h1>
+          <p class="hero-subtitle">
+            Discover late-night hackathons, design critiques, and founder summits. Claim your holographic digital pass in one click—no scattered forms, no duplicate sign-ups.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#events-catalog" class="btn btn-primary btn-lg">Browse events</a>
+            <button id="hero-demo-participant" class="btn btn-glass btn-lg">Try as participant</button>
+            <button id="hero-demo-organiser" class="btn btn-ghost btn-lg">Open organiser studio</button>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <span class="stat-value" id="hero-total-events">8</span>
+              <span class="stat-label">Published events</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-value" id="hero-total-seats">0</span>
+              <span class="stat-label">Live seats claimed</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-value">100%</span>
+              <span class="stat-label">Instant digital pass</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Live Event Countdown Card -->
+        <aside class="hero-countdown-card glass-card" aria-label="Featured upcoming event countdown">
+          <div class="countdown-header">
+            <span class="category-chip cat-ai">AI &amp; Systems</span>
+            <span class="urgency-chip" id="hero-countdown-urgency">4 seats left</span>
+          </div>
+          <h2 class="countdown-title" id="hero-featured-title">Midnight Ship: Agentic Systems Hackathon</h2>
+          <p class="countdown-meta" id="hero-featured-meta">Dec 18 · 8:00 PM IST · Foundry Loft, Bengaluru</p>
+
+          <div class="countdown-grid" role="timer" aria-live="off">
+            <div class="cd-box">
+              <span class="cd-num" id="cd-days">06</span>
+              <span class="cd-unit">Days</span>
+            </div>
+            <div class="cd-box">
+              <span class="cd-num" id="cd-hours">14</span>
+              <span class="cd-unit">Hours</span>
+            </div>
+            <div class="cd-box">
+              <span class="cd-num" id="cd-mins">28</span>
+              <span class="cd-unit">Mins</span>
+            </div>
+            <div class="cd-box">
+              <span class="cd-num" id="cd-secs">45</span>
+              <span class="cd-unit">Secs</span>
+            </div>
+          </div>
+
+          <div class="seat-progress-wrap">
+            <div class="seat-progress-labels">
+              <span>Seat fill</span>
+              <span id="hero-seat-ratio">116 / 120 claimed</span>
+            </div>
+            <div class="seat-progress-track">
+              <div class="seat-progress-fill" id="hero-seat-fill" style="width: 96%;"></div>
+            </div>
+          </div>
+
+          <div class="countdown-actions">
+            <button id="hero-featured-register" class="btn btn-primary btn-block">Register for this event</button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Rule-based Recommendations Strip -->
+      <section class="container recommendations-strip" id="recommendations-section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Picked for you</h2>
+            <p class="section-note">Simulated rule-based recommendations based on your category activity and seat urgency.</p>
+          </div>
+        </div>
+        <div id="recommendations-grid" class="rec-grid"></div>
+      </section>
+
+      <!-- Events Catalog -->
+      <section id="events-catalog" class="container catalog-section">
+        <div class="catalog-toolbar">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="event-search" placeholder="Search events by name, venue, or host..." aria-label="Search events" />
+          </div>
+
+          <div class="category-filters" role="tablist" aria-label="Filter events by category">
+            <button class="filter-pill active" data-category="All">All</button>
+            <button class="filter-pill" data-category="AI & Systems">AI &amp; Systems</button>
+            <button class="filter-pill" data-category="Design & Craft">Design &amp; Craft</button>
+            <button class="filter-pill" data-category="Web & Cloud">Web &amp; Cloud</button>
+            <button class="filter-pill" data-category="Founders & Product">Founders &amp; Product</button>
+            <button class="filter-pill" data-category="Security & Infra">Security &amp; Infra</button>
+          </div>
+        </div>
+
+        <!-- Skeleton loader shown briefly on first paint -->
+        <div id="events-skeleton" class="events-grid">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+
+        <div id="events-grid" class="events-grid hidden"></div>
+
+        <div id="events-empty" class="empty-state hidden">
+          <p>No events match. Try another category or clear your search.</p>
+          <button id="reset-filters-btn" class="btn btn-glass">Show all events</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: MY TICKETS (PARTICIPANT) -->
+    <section id="view-my-tickets" class="view-section container">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">My tickets</h1>
+          <p class="section-note">Your confirmed passes. Open any ticket to view, flip, or download it as a PNG or calendar invite.</p>
+        </div>
+        <button class="btn btn-glass" data-jump="explore">Browse more events</button>
+      </div>
+
+      <div id="tickets-list" class="tickets-grid"></div>
+
+      <div id="tickets-empty" class="empty-state hidden">
+        <p>You have not registered for any events yet. Pick an event to claim your first holographic pass.</p>
+        <button class="btn btn-primary" data-jump="explore">Explore events</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ORGANISER DASHBOARD -->
+    <section id="view-organiser" class="view-section container">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Organiser studio</h1>
+          <p class="section-note">Manage published events, track live seat fill, and export participant rosters.</p>
+        </div>
+        <div class="head-actions">
+          <button id="export-csv-btn" class="btn btn-glass">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Download CSV
+          </button>
+          <button id="new-event-btn" class="btn btn-primary">+ Create event</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card glass-card">
+          <span class="kpi-label">Total events</span>
+          <span class="kpi-value" id="org-total-events">0</span>
+          <span class="kpi-sub" id="org-published-sub">0 published</span>
+        </div>
+        <div class="kpi-card glass-card">
+          <span class="kpi-label">Total registrations</span>
+          <span class="kpi-value" id="org-total-regs">0</span>
+          <span class="kpi-sub">Active confirmed passes</span>
+        </div>
+        <div class="kpi-card glass-card">
+          <span class="kpi-label">Average seat fill</span>
+          <span class="kpi-value" id="org-avg-fill">0%</span>
+          <span class="kpi-sub">Across published events</span>
+        </div>
+        <div class="kpi-card glass-card">
+          <span class="kpi-label">Events running low</span>
+          <span class="kpi-value" id="org-low-seats">0</span>
+          <span class="kpi-sub">Under 15% seats left</span>
+        </div>
+      </div>
+
+      <!-- Hand-built SVG Analytics -->
+      <div class="analytics-grid">
+        <div class="chart-card glass-card">
+          <div class="chart-head">
+            <h3>Registrations (last 7 days)</h3>
+            <span class="chart-badge">Live SVG</span>
+          </div>
+          <div id="svg-trend-chart" class="svg-chart-wrap"></div>
+        </div>
+
+        <div class="chart-card glass-card">
+          <div class="chart-head">
+            <h3>Seat fill by category</h3>
+            <span class="chart-badge">Hand-built</span>
+          </div>
+          <div id="svg-category-chart" class="svg-chart-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Organiser Events Management -->
+      <div class="panel glass-card">
+        <div class="panel-head">
+          <h2>Your events</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Category</th>
+                <th>Date &amp; Venue</th>
+                <th>Seats</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="org-events-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Participant Table -->
+      <div class="panel glass-card">
+        <div class="panel-head">
+          <h2>Participants</h2>
+          <div class="table-filters">
+            <input type="search" id="participant-search" placeholder="Search name, email, or ticket ID..." aria-label="Search participants" />
+            <select id="participant-event-filter" aria-label="Filter by event">
+              <option value="All">All events</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Participant</th>
+                <th>Event</th>
+                <th>Registered</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="org-participants-tbody"></tbody>
+          </table>
+        </div>
+        <div id="org-participants-empty" class="empty-state hidden">
+          <p>No participants match this filter.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Simulated AI Event Assistant -->
+  <button id="assistant-fab" class="assistant-fab" aria-label="Open simulated AI event assistant" title="Event Assistant (Simulated)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+    <span>Ask AI</span>
+  </button>
+
+  <aside id="assistant-drawer" class="assistant-drawer glass-card hidden" aria-label="Event Assistant">
+    <div class="assistant-head">
+      <div>
+        <h3>Event Assistant</h3>
+        <span class="sim-label">Simulated · Rule-based helper</span>
+      </div>
+      <button id="assistant-close" class="icon-btn-xs" aria-label="Close assistant">✕</button>
+    </div>
+    <div id="assistant-messages" class="assistant-messages"></div>
+    <div class="assistant-quick-chips">
+      <button class="chip-btn" data-prompt="Which events have few seats left?">Low seats?</button>
+      <button class="chip-btn" data-prompt="Recommend an AI or design event">Recommend event</button>
+      <button class="chip-btn" data-prompt="How do I download my ticket?">Download ticket</button>
+    </div>
+    <form id="assistant-form" class="assistant-form">
+      <input type="text" id="assistant-input" placeholder="Ask about events, seats, or tickets..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </aside>
+
+  <!-- MODAL: Registration -->
+  <div id="register-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reg-modal-title">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <h2 id="reg-modal-title">Register for event</h2>
+        <button class="icon-btn-xs modal-close" data-close="register-modal" aria-label="Close">✕</button>
+      </div>
+      <div id="reg-event-summary" class="reg-event-summary"></div>
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label for="reg-name">Full name</label>
+          <input type="text" id="reg-name" required placeholder="e.g. Aarav Mehta" />
+          <span class="field-error" id="err-reg-name"></span>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email address</label>
+          <input type="email" id="reg-email" required placeholder="aarav@example.com" />
+          <span class="field-error" id="err-reg-email"></span>
+        </div>
+        <div class="form-group">
+          <label for="reg-role">Role / Track</label>
+          <select id="reg-role">
+            <option value="Builder">Builder / Engineer</option>
+            <option value="Designer">Product Designer</option>
+            <option value="Founder">Founder / PM</option>
+            <option value="Student">Student</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="register-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Signature Digital Ticket -->
+  <div id="ticket-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title">
+    <div class="modal-card ticket-modal-shell">
+      <div class="modal-head">
+        <h2 id="ticket-modal-title">Your ticket is ready</h2>
+        <button class="icon-btn-xs modal-close" data-close="ticket-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="ticket-stage">
+        <div id="holo-ticket" class="holo-ticket" tabindex="0" aria-label="Interactive digital ticket. Click or press Enter to flip.">
+          <div class="ticket-face ticket-front">
+            <div class="ticket-notch notch-left"></div>
+            <div class="ticket-notch notch-right"></div>
+            <div class="ticket-top">
+              <span class="ticket-brand">EVENTSPHERE AI · PASS</span>
+              <span id="t-status" class="ticket-status">CONFIRMED</span>
+            </div>
+            <div class="ticket-main">
+              <span id="t-category" class="category-chip">AI &amp; Systems</span>
+              <h3 id="t-event-title" class="ticket-event-title">Midnight Ship: Agentic Systems Hackathon</h3>
+              <p id="t-datetime" class="ticket-meta">Dec 18, 2026 · 8:00 PM IST</p>
+              <p id="t-venue" class="ticket-meta">Foundry Loft, Bengaluru</p>
+            </div>
+            <div class="ticket-perforation"></div>
+            <div class="ticket-bottom">
+              <div>
+                <span class="ticket-label">Attendee</span>
+                <strong id="t-holder" class="ticket-holder">Aarav Mehta</strong>
+                <span class="ticket-label" style="margin-top:6px;">Ticket ID</span>
+                <code id="t-id" class="ticket-id-large">ES-8492-AX</code>
+              </div>
+              <div class="ticket-pattern-block" aria-hidden="true" id="t-pattern"></div>
+            </div>
+          </div>
+
+          <div class="ticket-face ticket-back">
+            <div class="ticket-notch notch-left"></div>
+            <div class="ticket-notch notch-right"></div>
+            <div class="ticket-top">
+              <span class="ticket-brand">PASS DETAILS</span>
+              <span class="ticket-status">VERIFIED</span>
+            </div>
+            <div class="ticket-back-body">
+              <p><strong>Track:</strong> <span id="t-track">Builder</span></p>
+              <p><strong>Email:</strong> <span id="t-email">aarav@example.com</span></p>
+              <p><strong>Issued:</strong> <span id="t-issued">Dec 12, 2026</span></p>
+              <p class="ticket-back-note">Present this digital pass at check-in. Pattern block is a visual identifier (not a scannable QR).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticket-actions-bar">
+        <button id="flip-ticket-btn" class="btn btn-glass">Flip pass</button>
+        <button id="download-ticket-png" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          Download PNG
+        </button>
+        <button id="download-ticket-ics" class="btn btn-glass">Add to calendar (.ics)</button>
+        <button id="cancel-ticket-btn" class="btn btn-danger-ghost">Cancel registration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Create / Edit Event (Organiser) -->
+  <div id="event-form-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="event-form-title">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <h2 id="event-form-title">Create event</h2>
+        <button class="icon-btn-xs modal-close" data-close="event-form-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="event-form" novalidate>
+        <input type="hidden" id="ev-id" />
+        <div class="form-group">
+          <label for="ev-title">Event title</label>
+          <input type="text" id="ev-title" required placeholder="e.g. Zero-Latency UI Workshop" />
+          <span class="field-error" id="err-ev-title"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ev-category">Category</label>
+            <select id="ev-category">
+              <option value="AI & Systems">AI &amp; Systems</option>
+              <option value="Design & Craft">Design &amp; Craft</option>
+              <option value="Web & Cloud">Web &amp; Cloud</option>
+              <option value="Founders & Product">Founders &amp; Product</option>
+              <option value="Security & Infra">Security &amp; Infra</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ev-capacity">Seat capacity</label>
+            <input type="number" id="ev-capacity" min="5" max="5000" value="80" required />
+            <span class="field-error" id="err-ev-capacity"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ev-date">Date</label>
+            <input type="date" id="ev-date" required />
+            <span class="field-error" id="err-ev-date"></span>
+          </div>
+          <div class="form-group">
+            <label for="ev-time">Time</label>
+            <input type="time" id="ev-time" value="19:00" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="ev-venue">Venue</label>
+          <input type="text" id="ev-venue" required placeholder="e.g. Studio 4, Indiranagar" />
+          <span class="field-error" id="err-ev-venue"></span>
+        </div>
+        <div class="form-group">
+          <label for="ev-desc">Short description</label>
+          <textarea id="ev-desc" rows="2" required placeholder="What will attendees build or learn?"></textarea>
+          <span class="field-error" id="err-ev-desc"></span>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" id="ev-published" checked />
+          <label for="ev-published">Publish immediately</label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="event-form-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Command Palette (Ctrl/Cmd+K) -->
+  <div id="cmd-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="cmd-card glass-card">
+      <div class="cmd-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="cmd-input" placeholder="Jump to view, event, or action..." autocomplete="off" />
+        <kbd class="kbd">ESC</kbd>
+      </div>
+      <ul id="cmd-results" class="cmd-results" role="listbox"></ul>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
